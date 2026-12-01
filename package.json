@@ -6,10 +6,17 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vinext dev",
-    "build": "vinext build",
+    "dev": "node scripts/prepare-content.mjs production && vinext dev",
+    "dev:preview": "node scripts/prepare-content.mjs preview && vinext dev",
+    "content:production": "node scripts/prepare-content.mjs production",
+    "content:preview": "node scripts/prepare-content.mjs preview",
+    "build": "node scripts/prepare-content.mjs production && node scripts/generate-sitemap.mjs && vinext build && node scripts/prepare-pages.mjs && node scripts/verify-build.mjs production",
+    "build:preview": "node scripts/prepare-content.mjs preview && node scripts/generate-sitemap.mjs && vinext build && node scripts/prepare-pages.mjs && node scripts/verify-build.mjs preview",
     "start": "vinext start",
-    "test": "pnpm run build && node --test tests/rendered-html.test.mjs",
+    "preview": "node scripts/serve-preview.mjs",
+    "test": "pnpm run build && node --test tests/rendered-html.test.mjs tests/language-routing.test.mjs tests/contact-behavior.test.mjs",
+    "test:preview": "pnpm run build:preview && node --test tests/rendered-html.test.mjs tests/language-routing.test.mjs tests/contact-behavior.test.mjs",
+    "verify:production": "node scripts/verify-build.mjs production",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate"
   },

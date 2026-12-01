@@ -1,0 +1,264 @@
+[
+  {
+    "slug": "videoharvester",
+    "project": "VideoHarvester",
+    "title": { "en": "Making a download workflow understandable", "zh": "让下载过程变得可理解" },
+    "summary": { "en": "A Windows app that connects preflight checks, local media tools, task history and recovery into one visible workflow.", "zh": "把下载前确认、本地媒体工具、任务记录与中断恢复，串成一条看得见的 Windows 工作流。" },
+    "role": { "en": "Personal project · Desktop workflow and application implementation", "zh": "个人项目 · 桌面工作流与应用实现" },
+    "period": "2026",
+    "status": { "en": "Released · Windows", "zh": "已发布 · Windows" },
+    "image": { "src": "/projects/videoharvester-ui.png", "width": 921, "height": 840, "alt": { "en": "VideoHarvester desktop download interface", "zh": "VideoHarvester 桌面下载界面" }, "caption": { "en": "Desktop download queue · public repository screenshot at d17a9e6", "zh": "桌面下载队列 · 公开仓库 d17a9e6 中的截图" } },
+    "sections": [
+      {
+        "id": "problem",
+        "title": { "en": "Give users a plan before starting", "zh": "先让用户知道接下来会发生什么" },
+        "paragraphs": [
+          { "en": "A video link can resolve to one file, a playlist, an unavailable quality or a request that needs an account. Command-line output exposes those details, but it gives an ordinary user little help deciding what to do. VideoHarvester turns that uncertainty into a sequence: identify the link, inspect the proposed download, confirm it, then follow the task.", "zh": "一个视频链接可能对应单个文件、整个播放列表，也可能遇到画质不可用或账号限制。命令行会输出这些信息，但普通用户仍需要自己判断下一步。VideoHarvester 把这段不确定的过程整理为识别链接、检查计划、确认下载和跟踪任务。" },
+          { "en": "Preflight brings the title, item count, estimated size, quality, disk space and destination together. For a larger queue, the code inspects up to the first three jobs and uses the average known size for entries without an estimate. This bounds the initial inspection, but it also makes the displayed total an estimate: different video lengths and formats can change the final size.", "zh": "预检把标题、任务数量、预计体积、画质、磁盘空间与保存位置放在一起。队列较大时，代码最多先检查前三个任务，再用已知大小的平均值补齐尚无估值的条目。这限制了初始检查范围，也意味着总大小只是估算：各视频的时长和格式差异仍会影响最终体积。" }
+        ]
+      },
+      {
+        "id": "contribution",
+        "title": { "en": "Build the application around the tools", "zh": "围绕已有工具完成应用层" },
+        "paragraphs": [
+          { "en": "The project work covers the Windows interface, task orchestration, status presentation and local persistence. C# and Windows Forms provide the desktop shell. yt-dlp handles extraction, while FFmpeg and ffprobe handle media operations. That boundary keeps the application focused on how a person controls and understands the work.", "zh": "项目工作覆盖 Windows 界面、任务编排、状态反馈和本地保存。C# 与 Windows Forms 提供桌面外壳，yt-dlp 负责解析，FFmpeg 与 ffprobe 处理媒体。应用层因此可以集中处理用户怎样控制任务、理解进度和定位问题。" }
+        ]
+      },
+      {
+        "id": "decisions",
+        "title": { "en": "Keep identity separate from filenames", "zh": "用内容标识管理任务" },
+        "paragraphs": [
+          { "en": "Collection downloads need more structure than a list of processes. The app groups related items, gives them ordered names and identifies duplicates using platform video IDs. A title can change, and two different videos can share a title; the platform identity is a more useful key for connecting a task to its history.", "zh": "合集需要明确的目录和顺序。应用会组织同组任务、生成编号文件名，并用平台视频 ID 关联下载历史。标题可能变化，不同视频也可能同名，因此任务身份不能只依赖文件名。" },
+          { "en": "Extraction and media processing run asynchronously. The interface translates their output into task stages and readable errors, while retaining technical diagnostics. This gives users a compact explanation without discarding information needed to investigate a failure.", "zh": "解析与媒体处理异步运行，输出被转换成任务阶段与易读的错误说明，同时保留技术诊断。界面提供简短解释，排查问题时也有具体信息可查。" }
+        ]
+      },
+      {
+        "id": "recovery",
+        "title": { "en": "Restore the task, then let the tool continue", "zh": "先恢复任务，再继续执行" },
+        "paragraphs": [
+          { "en": "Queue snapshots retain the URL, state, platform key, collection position and output suffix. On reopening, the app filters out completed or skipped items and asks whether to continue the rest. Recovered items return to a waiting state; a saved percentage is not treated as proof that the corresponding bytes still exist.", "zh": "队列快照保存链接、状态、平台标识、合集位置和文件后缀。重新打开时，应用筛除已完成或已跳过的任务，再询问是否继续。恢复项回到等待状态，保存的百分比不会被直接当成文件仍然完整的证据。" },
+          { "en": "The public v2.0.3 release notes describe stable output names across retries so matching partial files can be reused. There is an important interaction limit: declining the startup recovery prompt clears the saved queue. A future revision should distinguish postponing recovery from discarding its record. Queue reconstruction and partial-file continuation also have separate failure conditions.", "zh": "公开 v2.0.3 发布说明记录了重试时保持输出名称稳定，使匹配的分片文件能够复用。当前交互还有一个重要边界：拒绝启动时的恢复提示，会清空已保存的队列。后续需要把暂不恢复与丢弃记录分开；重建任务和利用已有分片继续传输，也有各自的失败条件。" }
+        ]
+      },
+      {
+        "id": "verification",
+        "title": { "en": "Make the small rules inspectable", "zh": "把关键规则变成可核查的检查" },
+        "paragraphs": [
+          { "en": "The repository includes executable checks for playlist detection, platform keys, filename limits and error translation. The partial-file checks expect a matching video to retain its automatic suffix and another video's file to return no suffix. Another check removes completed input links while retaining an unfinished one. These expected outcomes make task identity and cleanup behavior inspectable outside the desktop window.", "zh": "仓库包含播放列表识别、平台标识、文件名长度和错误翻译等可执行检查。分片检查要求同一视频复用自动后缀，而其他视频的文件返回空后缀；另一项检查要求移除已完成的输入链接，同时保留未完成链接。这些明确的预期让任务身份和清理行为可以脱离桌面窗口核查。" },
+          { "en": "These checks isolate core rules. They do not establish a success rate across video websites or cover every interruption and recovery path in the interface. Reopening the application with missing files or unreadable queue data remains a separate acceptance task.", "zh": "这些检查针对独立的核心规则，不能推出跨视频网站的下载成功率，也不能覆盖界面中的全部中断与恢复路径。文件缺失或队列数据无法读取时，重新打开应用的完整过程仍需要单独验收。" }
+        ]
+      },
+      {
+        "id": "limits",
+        "title": { "en": "Leave the remaining work visible", "zh": "把仍然存在的边界写清楚" },
+        "paragraphs": [
+          { "en": "The public release targets Windows and is unsigned. Source availability still depends on the website, extractor, region and account permissions. Queue files use ordinary local writes; the current implementation should not be described as transactional or guaranteed to survive every crash. Better recovery diagnostics, automated UI coverage and reproducible packaging are meaningful next steps.", "zh": "公开版本只支持 Windows，尚未签名；来源可用性仍受网站、解析器、地区和账号权限影响。队列使用普通本地文件写入，不能宣称事务级或任何崩溃下都无损。后续值得继续做的是恢复诊断、自动化界面覆盖和可复现打包。" }
+        ]
+      }
+    ],
+    "flow": {
+      "title": { "en": "From a link to a recoverable task", "zh": "从链接到可恢复任务" },
+      "steps": [
+        { "en": "Identify video or collection", "zh": "识别视频或合集" },
+        { "en": "Inspect and confirm the plan", "zh": "预检并确认计划" },
+        { "en": "Run local media tools", "zh": "运行本地媒体工具" },
+        { "en": "Present progress and diagnostics", "zh": "呈现进度与诊断" },
+        { "en": "Save history and unfinished tasks", "zh": "保存历史与未完成任务" }
+      ]
+    },
+    "sources": [
+      { "label": { "en": "Product case study", "zh": "产品案例分析" }, "url": "https://github.com/Owl-Lee/VideoHarvester/blob/d17a9e673921119cf7d3cd5e049e957d9ab333d0/docs/CASE_STUDY.md" },
+      { "label": { "en": "Architecture", "zh": "应用架构" }, "url": "https://github.com/Owl-Lee/VideoHarvester/blob/d17a9e673921119cf7d3cd5e049e957d9ab333d0/docs/ARCHITECTURE.md" },
+      { "label": { "en": "Preflight sampling and confirmation", "zh": "预检采样与下载确认" }, "url": "https://github.com/Owl-Lee/VideoHarvester/blob/d17a9e673921119cf7d3cd5e049e957d9ab333d0/src/VideoHarvester.App/MainForm.Preflight.cs" },
+      { "label": { "en": "Queue persistence and recovery", "zh": "队列保存与恢复" }, "url": "https://github.com/Owl-Lee/VideoHarvester/blob/d17a9e673921119cf7d3cd5e049e957d9ab333d0/src/VideoHarvester.App/MainForm.Persistence.cs" },
+      { "label": { "en": "Core checks", "zh": "核心规则检查" }, "url": "https://github.com/Owl-Lee/VideoHarvester/blob/d17a9e673921119cf7d3cd5e049e957d9ab333d0/tests/VideoHarvester.Core.Tests/Program.cs" },
+      { "label": { "en": "v2.0.3 release notes", "zh": "v2.0.3 发布说明" }, "url": "https://github.com/Owl-Lee/VideoHarvester/blob/d17a9e673921119cf7d3cd5e049e957d9ab333d0/docs/RELEASES/v2.0.3.md" }
+    ]
+  },
+  {
+    "slug": "admind",
+    "project": "AdMind",
+    "title": { "en": "Giving ad decisions reasons and boundaries", "zh": "让广告决策有理由，也有边界" },
+    "summary": { "en": "A video-advertising prototype that combines model evidence, player events and explicit rules to choose when, where—or whether—an ad may appear.", "zh": "组合模型证据、播放器事件与明确规则，决定广告何时出现、放在哪里，以及何时应当停止投放。" },
+    "role": { "en": "Personal project · Product prototype, decision engine and player integration", "zh": "个人项目 · 产品原型、决策引擎与播放器集成" },
+    "period": "2026",
+    "status": { "en": "Public prototype", "zh": "公开产品原型" },
+    "image": { "src": "/projects/admind-ui.png", "width": 1672, "height": 941, "alt": { "en": "AdMind public demo landing page in English", "zh": "AdMind 公开演示站英文首页" }, "caption": { "en": "Public demo landing page · repository screenshot at 2db56a5; no live ad campaign is shown", "zh": "公开演示站首页 · 仓库 2db56a5 中的截图，未展示真实广告活动" } },
+    "sections": [
+      {
+        "id": "problem",
+        "title": { "en": "Start with the viewing situation", "zh": "先看广告出现时，观众正在做什么" },
+        "paragraphs": [
+          { "en": "A scheduled break can interrupt a climax. A pause overlay can cover the object someone stopped to inspect. Rescue or medical footage can make an otherwise valuable opportunity inappropriate. AdMind explores these situations through three scenarios: timing around narrative peaks, protecting a paused frame and blocking advertising in protected contexts.", "zh": "固定广告点可能切进剧情高潮，暂停广告可能遮住观众想查看的主体，救援或医疗画面也可能不适合商业打断。AdMind 用剧情高点避让、暂停画面保护和受保护场景阻断三个场景，具体展开这些问题。" },
+          { "en": "The outcome is an execution plan with a time, format and position, or a reason to defer or block it. The interface exposes the evidence and trade-offs behind that result.", "zh": "输出是一份包含时间、形式与位置的执行方案，也可能是顺延或阻断。界面同时展示这份决定依据了哪些证据、作出了什么取舍。" }
+        ]
+      },
+      {
+        "id": "contribution",
+        "title": { "en": "Connect the demonstration to the engine", "zh": "让演示真正连接决策逻辑" },
+        "paragraphs": [
+          { "en": "My project work brings together a React and TypeScript video experience, a typed decision engine, a schema-validated video-analysis boundary and browser-side pause-frame analysis. The product UI and API adapters share the decision layer. This makes the explanation traceable to the same logic that generates the result.", "zh": "我的项目工作连接了 React 与 TypeScript 视频体验、类型化决策引擎、经过结构校验的视频分析接口，以及浏览器端暂停画面分析。产品界面和 API 适配器共享决策层，让展示的理由能够追溯到产生结果的逻辑。" },
+          { "en": "TwelveLabs supplies time-coded model evidence; MediaPipe supplies browser-side visual analysis. AdMind's own rules decide what those signals permit. The public narrative examples use cached analysis, so visitors need no API key. The frequency-cap example below goes one step smaller: it uses the repository's fixed request fixture and calls no model.", "zh": "TwelveLabs 提供带时间码的模型证据，MediaPipe 提供浏览器端视觉分析；AdMind 自己的规则负责决定这些信号允许执行什么。公开剧情示例使用缓存分析，访客无需 API 密钥。下面的频控例子进一步缩小范围，只使用仓库里的固定请求样例，不调用模型。" }
+        ]
+      },
+      {
+        "id": "policy",
+        "title": { "en": "Apply hard rules before ranking", "zh": "先执行硬规则，再比较候选方案" },
+        "paragraphs": [
+          { "en": "Consider the S1 fixture: one guaranteed campaign has three creative variants and two possible times, 45 and 82 seconds. These form six candidate plans. With the original frequency count of one against a cap of three, the engine selects a six-second muted card at 82 seconds. What should happen when the same viewer's supplied count has already reached three?", "zh": "看一个具体的 S1 样例：一个保量活动有三种素材，两个候选时间点分别是第 45 秒和第 82 秒，组合成六个候选计划。原样例的频次是 1 次、上限是 3 次，引擎会选择第 82 秒出现的 6 秒静音卡片。如果请求中这位观众的次数已经达到 3 次，结果应该怎样变化？" },
+          { "en": "The AdMind strategy checks hard constraints before calculating scores. Changing only frequencyCount from one to three rejects all six plans. Moving the ad to a quieter moment or offering a different format cannot repair a frequency violation; a higher bid cannot put a rejected plan back into ranking. The result carries blocked, no selected plan and a delivery-shortfall flag.", "zh": "AdMind 策略先检查硬规则，再计算分数。只把 frequencyCount 从 1 改成 3，六个计划就会全部被拒绝。换到更安静的时刻或换一种形式，无法解决次数已用完的问题；提高出价也不能让被拒绝的计划重新参与排序。结果明确返回阻断、无选中方案，以及交付缺口标记。" },
+          { "en": "This choice leaves the commercial goal unmet in this decision. Keeping the shortfall explicit gives the caller a result it can handle, rather than silently weakening the cap. Audit entries retain FREQUENCY_CAP for each rejected candidate and finish with NO_ELIGIBLE_PLAN, making the reason inspectable without a model explanation.", "zh": "这个选择意味着本次决策没有完成商业交付目标。把缺口明确交给调用方，才有机会继续处理，而不是悄悄放宽上限。审计记录为每个候选保留 FREQUENCY_CAP，最后给出 NO_ELIGIBLE_PLAN，不依赖模型生成解释，也能查明为什么没有投放方案。" }
+        ]
+      },
+      {
+        "id": "pause",
+        "title": { "en": "Allow the answer to be no placement", "zh": "允许答案是没有合适的位置" },
+        "paragraphs": [
+          { "en": "During a stable pause, MediaPipe analyzes the frame locally. The placement scorer compares four corners against visual targets and reserved subtitle and control areas. It can reject every corner; unavailable visual evidence also returns no placement. These branches make uncertainty part of the execution behavior.", "zh": "稳定暂停后，MediaPipe 在浏览器本地分析画面。位置评分器把四个角落与视觉目标、字幕和控制栏保留区比较，可以拒绝全部位置；视觉证据不可用时同样不展示。对不确定性的处理因此落实到了执行分支。" },
+          { "en": "There is also a timing problem: browser inference may finish after playback resumes and cannot simply be canceled once started. Each pause attempt receives a session token. Completing an invalidated or older token returns false; a valid result can be consumed only once. This separates the lifetime of an expensive calculation from the lifetime of the decision it was meant to support.", "zh": "浏览器推理启动后无法简单取消，也可能在恢复播放后才结束。每次暂停分析因此领取一个会话令牌：已失效或较旧的令牌不能提交结果，有效结果也只能完成一次。这样，即使计算还在继续，它所服务的那次决策也可以先失效。" }
+        ]
+      },
+      {
+        "id": "verification",
+        "title": { "en": "Separate rule checks from model quality", "zh": "区分规则验证和模型效果" },
+        "paragraphs": [
+          { "en": "On 30 November 2026, the repository's unchanged decision-engine test file was run in an isolated local copy: all 13 tests passed, including the frequency-cap check. A separate observation of the S1 fixture recorded the before-and-after responses above. At the cap, it returned six rejected candidates and no ranking audit entry. This checks the implementation with known inputs, not whether a model can discover a safe moment in unfamiliar video.", "zh": "2026 年 11 月 30 日，在隔离的本地副本中运行了仓库原有的决策引擎测试文件，13 项全部通过，其中包括频次上限检查。另一次样例观察记录了上述修改前后的响应：达到上限时，六个候选被拒绝，审计中没有排序条目。这验证的是已知输入下的实现，不是模型能否在陌生视频里找到安全时刻。" },
+          { "en": "Other checked-in tests specify pause placement, unavailable-evidence behavior and stale-token rejection; those checks were not rerun for this example. Visual evaluation is also separate: the documented frame set still includes agent-drafted labels and unresolved product review. Neither this rule check nor the landing-page screenshot establishes ad delivery, detection accuracy, revenue or viewer retention.", "zh": "仓库中还有暂停位置、证据不可用和旧令牌失效等测试，本例没有重新运行它们。视觉评估也需要单独处理：已有帧集仍包含代理起草的标签和待完成的产品复核。这次规则检查与页面截图都不能证明真实投放、检测准确率、收入或观众留存。" }
+        ]
+      },
+      {
+        "id": "limits",
+        "title": { "en": "Keep the prototype's scope explicit", "zh": "保留原型应有的边界" },
+        "paragraphs": [
+          { "en": "The example exercises strategy=admind and trusts the frequency count supplied in the request. It does not check how real impressions are counted or synchronized across devices; the baseline comparison follows a separate path. AdMind remains a prototype on a limited media set, with session-local deferral and uncalibrated risk weights. Reliable impression accounting, reviewed visual labels and durable campaign orchestration each need their own evidence before production use.", "zh": "本例检查的是 strategy=admind，并信任请求传入的频次；它没有验证真实曝光怎样计数、怎样跨设备同步，baseline 对照也走另一条代码路径。AdMind 仍是有限素材上的原型，顺延状态只存在于当前会话，风险权重尚未校准。真实曝光计数、经过复核的视觉标签和持久化广告任务编排，都需要在生产使用前分别补充证据。" }
+        ]
+      }
+    ],
+    "flow": {
+      "title": { "en": "From evidence to an explainable action", "zh": "从证据到可以解释的行动" },
+      "steps": [
+        { "en": "Collect video and player evidence", "zh": "取得视频与播放器证据" },
+        { "en": "Validate the request and context", "zh": "校验请求与场景" },
+        { "en": "Reject ineligible plans", "zh": "排除不满足硬规则的方案" },
+        { "en": "Rank eligible plans and positions", "zh": "比较合格方案与位置" },
+        { "en": "Execute, defer or block with reasons", "zh": "带着理由执行、顺延或阻断" }
+      ]
+    },
+    "example": {
+      "sectionId": "policy",
+      "title": {
+        "en": "One changed count, no eligible plan",
+        "zh": "只改一个次数，结果变成无可投放方案"
+      },
+      "intro": {
+        "en": "Start with createS1Request(\"admind\") and set frequencyCount to frequencyCap. These are request and response excerpts; omitted fields come from the full S1 fixture, so the input below is not a standalone API request.",
+        "zh": "从 createS1Request(\"admind\") 开始，把 frequencyCount 设为 frequencyCap。下面只摘录请求与响应的关键字段，其余输入来自完整 S1 样例，不能把这段摘录单独作为 API 请求。"
+      },
+      "input": {
+        "label": {
+          "en": "Request excerpt · count reaches cap",
+          "zh": "请求摘录 · 次数达到上限"
+        },
+        "code": "{\n  \"strategy\": \"admind\",\n  \"policy\": {\n    \"frequencyCount\": 3,\n    \"frequencyCap\": 3\n  }\n}"
+      },
+      "output": {
+        "label": {
+          "en": "Observed local response · excerpt",
+          "zh": "本地实测响应 · 摘录"
+        },
+        "code": "{\n  \"outcome\": \"blocked\",\n  \"selected\": null,\n  \"rejectedCount\": 6,\n  \"commercialShortfall\": true\n}"
+      },
+      "note": {
+        "en": "Observed locally on 30 November 2026 at commit 2db56a5; the unchanged engine suite also passed all 13 tests. This deterministic fixture check made no model request and delivered no ad.",
+        "zh": "2026 年 11 月 30 日在提交 2db56a5 的隔离副本中实测；原有引擎测试也全部通过，共 13 项。这是固定样例下的规则检查，没有请求模型，也没有投放广告。"
+      }
+    },
+    "sources": [
+      { "label": { "en": "Project scope and evaluation limits", "zh": "项目范围与评估边界" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/README.md" },
+      { "label": { "en": "Project contribution and architecture", "zh": "项目贡献与架构" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/docs/CASE_STUDY.md" },
+      { "label": { "en": "Decision engine", "zh": "决策引擎实现" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/packages/decision-engine/src/index.ts" },
+      { "label": { "en": "Decision engine tests", "zh": "决策引擎测试" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/packages/decision-engine/src/engine.test.ts" },
+      { "label": { "en": "S1 request fixture and frequency settings", "zh": "S1 请求样例与频次设置" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/packages/decision-engine/src/fixtures.ts" },
+      { "label": { "en": "Pause placement and unavailable evidence", "zh": "暂停位置与证据不可用处理" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/app/lib/pause-decision.ts" },
+      { "label": { "en": "Pause session lifetime", "zh": "暂停会话生命周期" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/app/lib/pause-session.ts" },
+      { "label": { "en": "Pause placement checks", "zh": "暂停位置检查" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/app/lib/pause-decision.test.ts" },
+      { "label": { "en": "Pause session checks", "zh": "暂停会话检查" }, "url": "https://github.com/Owl-Lee/AdMind/blob/2db56a55dc4cdb05204c1e7afd25f869a39cee7d/app/lib/pause-session.test.ts" }
+    ]
+  },
+  {
+    "slug": "sona",
+    "project": "Sona",
+    "title": { "en": "Keeping a local music library recoverable", "zh": "让本地曲库可以整理，也可以恢复" },
+    "summary": { "en": "A Windows and Android music player that treats file identity, editable metadata and recoverable library state as part of the listening experience.", "zh": "把文件身份、可编辑的歌曲资料与可恢复的曲库状态，纳入 Windows 和 Android 播放器的日常体验。" },
+    "role": { "en": "Personal project · Flutter client and local-library workflow", "zh": "个人项目 · Flutter 客户端与本地曲库工作流" },
+    "period": "2026",
+    "status": { "en": "Public preview · Windows & Android", "zh": "公开预览版 · Windows 与 Android" },
+    "image": { "src": "/projects/sona-player.jpg", "width": 1346, "height": 813, "alt": { "en": "Sona's vinyl-style music player", "zh": "Sona 黑胶风格音乐播放页" }, "caption": { "en": "Player preview · existing portfolio screenshot; exact release version unrecorded", "zh": "播放器预览 · 沿用站点截图，未记录精确发行版本" } },
+    "sections": [
+      {
+        "id": "problem",
+        "title": { "en": "A library is more than its audio files", "zh": "曲库里还有文件之外的整理工作" },
+        "paragraphs": [
+          { "en": "A personal music collection accumulates more than songs: corrected titles, favorites, playlists, artwork and playback history all become part of using it. Copying an audio folder preserves only some of that work. Sona organizes music and local MVs in a Windows and Android client, with local playback as the core path and cloud services as optional additions.", "zh": "个人曲库会慢慢积累修正后的歌名、收藏、歌单、封面和播放记录。只复制音乐文件夹，保留下来的只是其中一部分。Sona 用 Windows 与 Android 客户端整理音乐和本地 MV，以本地播放为主要路径，云服务作为可选增强。" }
+        ]
+      },
+      {
+        "id": "contribution",
+        "title": { "en": "Connect the player to a durable local model", "zh": "把播放器连接到可保存的本地数据" },
+        "paragraphs": [
+          { "en": "The project combines a Flutter and Dart interface, Riverpod state, SQLite storage and media_kit playback. This case focuses on the library workflow: inspecting imported files, preserving user edits and preparing data for recovery. Keeping those responsibilities explicit gives the visual player a stable record of what belongs in the collection.", "zh": "项目使用 Flutter 与 Dart 界面、Riverpod 状态、SQLite 存储和 media_kit 播放。这篇案例聚焦曲库工作流：检查导入文件、保留用户修改，以及为恢复准备数据。把这些职责明确下来，播放器才能持续知道曲库里有哪些内容、用户做过哪些整理。" }
+        ]
+      },
+      {
+        "id": "identity",
+        "title": { "en": "Recognize files and keep edits reversible", "zh": "识别文件，也保留撤销修改的机会" },
+        "paragraphs": [
+          { "en": "Import inspection reads tags and computes a streamed SHA-256 digest in a Dart isolate. SQLite constrains both the path and content hash to be unique, so a renamed byte-identical file does not need a second library entry. This is file-level deduplication; different encodings of the same recording can still have different hashes.", "zh": "导入检查在 Dart isolate 中读取标签，并通过流式读取计算 SHA-256。SQLite 对路径与内容哈希设置唯一约束，同一份文件改名后不必重复入库。这是文件层面的去重，同一录音采用不同编码后，哈希仍可能不同。" },
+          { "en": "Metadata changes save before-and-after values in the same database transaction as the edit. Undo first checks that the track still matches the recorded after-state. If another change has intervened, it declines to overwrite it. The user can inspect a correction without making history a route to silently losing newer work.", "zh": "修改歌曲资料时，变更前后的值与编辑操作在同一个数据库事务中保存。撤销前会检查歌曲是否仍符合那次修改后的状态；如果期间发生了其他修改，就不会覆盖它。历史记录因此为修正提供退路，也保留了后续操作的边界。" }
+        ]
+      },
+      {
+        "id": "backup",
+        "title": { "en": "Give two kinds of backup different promises", "zh": "让两种备份各自承担明确的用途" },
+        "paragraphs": [
+          { "en": "A manual backup includes the database, referenced songs and MVs, and managed visual assets. An automatic snapshot keeps the database and artwork while leaving media files in place. That avoids repeatedly copying the entire collection, but ties automatic recovery to files still present on the same device. It cannot substitute for a complete export before moving devices or uninstalling.", "zh": "手动备份包含数据库、引用的歌曲与 MV，以及由应用管理的图片。自动快照保留数据库和图片，媒体文件继续留在原处。这样无需反复复制整个曲库，但自动恢复依赖同一设备上的原文件仍然存在，不能代替换设备或卸载前的完整导出。" },
+          { "en": "The backup service reads file references from a consistent SQLite snapshot. Otherwise an import or deletion during export could make the packaged files disagree with the archived database. Missing referenced files stop creation rather than producing a package that appears complete.", "zh": "备份服务从一致的 SQLite 快照读取文件引用，避免导出期间的新增或删除使打包文件与归档数据库错位。需要包含的引用文件缺失时，创建会停止，不会生成一份看起来完整的包。" }
+        ]
+      },
+      {
+        "id": "verification",
+        "title": { "en": "Check recovery before replacing the library", "zh": "先核查恢复内容，再替换当前曲库" },
+        "paragraphs": [
+          { "en": "Restore verifies checksums and archive paths, stages files, rewrites stored paths and checks database integrity before marking a restart as required. Cold-start application verifies the staged database again and retains a pre-restore database. The implementation includes a recovery path for an interrupted replacement, rather than treating extraction alone as completion.", "zh": "恢复先检查校验和与包内路径，暂存文件、重写数据库中的路径，并核对数据库完整性，之后才标记需要重启。冷启动应用恢复时再次检查暂存数据库，并保留恢复前数据库；代码还处理替换中断后的恢复，解包完成并不等于恢复结束。" },
+          { "en": "Repository tests specify a round trip that preserves favorites, play counts, playlist membership and media bytes. Other cases reject corruption, missing media and archive traversal; a widget test edits a title and undoes it through history. These cases make the recovery contract inspectable, while real-device migration remains a separate acceptance step.", "zh": "仓库测试要求备份往返保留收藏、播放次数、歌单关系与媒体字节；其他用例拒绝损坏、缺失媒体和包内路径越界，界面测试则通过历史记录撤销歌名修改。这些用例让恢复的预期可以核查，真实设备迁移仍是独立的验收步骤。" }
+        ]
+      },
+      {
+        "id": "limits",
+        "title": { "en": "Keep the preview's limits visible", "zh": "明确预览版的适用范围" },
+        "paragraphs": [
+          { "en": "The public distribution is a preview for Windows and Android. Complete backups are unencrypted and omit account sessions and cloud credentials. Automatic snapshots depend on the original media and disappear with app-private data on uninstall. Large real libraries, device migrations and operating-system interruption behavior still need separate acceptance evidence; source code alone cannot establish those outcomes.", "zh": "公开发行仍是 Windows 与 Android 预览版。完整备份不加密，也不包含账号会话和云端凭据；自动快照依赖原媒体，并会随卸载清除的应用私有数据一起消失。真实大曲库、设备迁移和系统中断行为仍需分别提供验收证据，源码本身不能证明这些结果。" }
+        ]
+      }
+    ],
+    "flow": {
+      "title": { "en": "From local files to a recoverable library", "zh": "从本地文件到可恢复曲库" },
+      "steps": [
+        { "en": "Inspect files, tags and content hashes", "zh": "检查文件、标签与内容哈希" },
+        { "en": "Organize the library and record edits", "zh": "整理曲库并记录资料修改" },
+        { "en": "Export a complete backup or same-device snapshot", "zh": "创建完整备份或同设备快照" },
+        { "en": "Verify and stage the recovery data", "zh": "校验并暂存恢复数据" },
+        { "en": "Apply on restart with a rollback database", "zh": "重启应用恢复并保留回退数据库" }
+      ]
+    },
+    "sources": [
+      { "label": { "en": "Public scope and platform support", "zh": "公开能力与平台范围" }, "url": "https://github.com/Owl-Lee/Sona/blob/bde2259aba7415ede4df06337507cba630e4dbbd/README.md" },
+      { "label": { "en": "File inspection and content hashing", "zh": "文件检查与内容哈希" }, "url": "https://github.com/Owl-Lee/Sona/blob/bde2259aba7415ede4df06337507cba630e4dbbd/lib/features/library/data/track_importer.dart" },
+      { "label": { "en": "Database constraints and metadata history", "zh": "数据库约束与资料修改历史" }, "url": "https://github.com/Owl-Lee/Sona/blob/bde2259aba7415ede4df06337507cba630e4dbbd/lib/features/library/data/library_database.dart" },
+      { "label": { "en": "Backup creation and staged recovery", "zh": "备份创建与分阶段恢复" }, "url": "https://github.com/Owl-Lee/Sona/blob/bde2259aba7415ede4df06337507cba630e4dbbd/lib/features/library/data/library_backup_service.dart" },
+      { "label": { "en": "Backup and recovery test cases", "zh": "备份与恢复测试用例" }, "url": "https://github.com/Owl-Lee/Sona/blob/bde2259aba7415ede4df06337507cba630e4dbbd/test/library_backup_service_test.dart" },
+      { "label": { "en": "Metadata editing and undo test", "zh": "资料编辑与撤销测试" }, "url": "https://github.com/Owl-Lee/Sona/blob/bde2259aba7415ede4df06337507cba630e4dbbd/test/track_metadata_workflow_test.dart" },
+      { "label": { "en": "v0.5.0 public preview release", "zh": "v0.5.0 公开预览版说明" }, "url": "https://github.com/Owl-Lee/Sona-Player/releases/tag/v0.5.0" }
+    ]
+  }
+]

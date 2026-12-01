@@ -1,31 +1,7 @@
-import type { Metadata } from "next";
-import "./globals.css";
-
-export const metadata: Metadata = {
-  metadataBase: new URL("https://yanbaoli.me"),
-  title: "Yanbao Li (Yan) — Software Engineering · Applied AI",
-  description:
-    "Portfolio of Yanbao Li (Yan), a Stony Brook Information Systems student building local-first desktop apps and explainable AI services.",
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: [{ url: "/favicon.png", type: "image/png", sizes: "256x256" }],
-    apple: [{ url: "/favicon.png", type: "image/png", sizes: "256x256" }],
-  },
-  openGraph: {
-    title: "Yanbao Li — Software Engineering · Applied AI",
-    description: "Stony Brook Information Systems student shipping local-first software and explainable AI projects.",
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Yanbao Li — Software Engineering and Applied AI" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Yanbao Li — Software Engineering · Applied AI",
-    description: "Stony Brook Information Systems student shipping local-first software and explainable AI projects.",
-    images: ["/og.png"],
-  },
-};
+import "@/app/globals.css";
+import { LanguageProvider } from "@/components/language-provider";
+import type { Language } from "@/content/types";
+import { languageBootstrapSource } from "@/lib/language.mjs";
 
 const GOOGLE_FONTS_URL =
   "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap";
@@ -57,14 +33,17 @@ const personJsonLd = {
   ],
 };
 
-export default function RootLayout({
-  children,
+export default function DocumentLayout({
+  children, language,
 }: Readonly<{
   children: React.ReactNode;
+  language: Language;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={language === "zh" ? "zh-CN" : "en"} suppressHydrationWarning>
+      {/* eslint-disable-next-line @next/next/no-head-element -- Both App Router root layouts delegate their document head here; next/head belongs to the Pages Router. */}
       <head>
+        <script data-language-compatibility dangerouslySetInnerHTML={{ __html: languageBootstrapSource() }} />
         <meta
           httpEquiv="Content-Security-Policy"
           content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; upgrade-insecure-requests"
@@ -80,7 +59,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        {children}
+        <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
       </body>
     </html>
   );

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://yanbaoli.me/</loc>
-    <lastmod>2026-10-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://yanbaoli.me/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/"/></url>
+  <url><loc>https://yanbaoli.me/zh/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/"/></url>
+  <url><loc>https://yanbaoli.me/writing/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/writing/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/writing/"/></url>
+  <url><loc>https://yanbaoli.me/zh/writing/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/writing/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/writing/"/></url>
+  <url><loc>https://yanbaoli.me/projects/videoharvester/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/projects/videoharvester/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/projects/videoharvester/"/></url>
+  <url><loc>https://yanbaoli.me/zh/projects/videoharvester/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/projects/videoharvester/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/projects/videoharvester/"/></url>
+  <url><loc>https://yanbaoli.me/projects/admind/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/projects/admind/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/projects/admind/"/></url>
+  <url><loc>https://yanbaoli.me/zh/projects/admind/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/projects/admind/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/projects/admind/"/></url>
+  <url><loc>https://yanbaoli.me/projects/sona/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/projects/sona/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/projects/sona/"/></url>
+  <url><loc>https://yanbaoli.me/zh/projects/sona/</loc><xhtml:link rel="alternate" hreflang="en" href="https://yanbaoli.me/projects/sona/"/><xhtml:link rel="alternate" hreflang="zh-CN" href="https://yanbaoli.me/zh/projects/sona/"/></url>
 </urlset>

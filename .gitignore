@@ -21,6 +21,7 @@
 # misc
 .DS_Store
 *.pem
+*.tsbuildinfo
 
 # debug
 npm-debug.log*
@@ -37,4 +38,9 @@ yarn-error.log*
 /dist/
 /.wrangler/
 /outputs/
+/output/
 /work/
+
+# Generated import data is rebuilt explicitly for production or local preview.
+/content/generated/
+/content/articles.local.json

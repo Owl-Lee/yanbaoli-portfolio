@@ -37,8 +37,17 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Build and test rendered output
+      - name: Prepare a non-personal draft fixture for isolation checks
+        run: node scripts/prepare-test-content.mjs
+
+      - name: Test draft preview and its deployment rejection
+        run: pnpm test:preview
+
+      - name: Build and test production output without drafts
         run: pnpm test
+
+      - name: Refuse preview artifacts or leaked draft content
+        run: pnpm verify:production
 
       - name: Upload website
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
